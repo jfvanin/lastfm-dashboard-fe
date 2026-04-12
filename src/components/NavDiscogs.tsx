@@ -143,7 +143,7 @@ export default function NavDiscogs({ user, lastfmAuth, onSetUser, onClearUser }:
           <FontAwesomeIcon icon={faAnglesDown} />
         </button>
         {userLibrary.length > 0 && (
-          <div className="carousel relative overflow-hidden pt-2" style={{ width: '100%' }}>
+          <div className="carousel relative w-full overflow-hidden pt-2">
             <div
               className="flex transition-all duration-300"
               style={{ transform: `translateX(-${currentIndex * 144}px)` }}
@@ -154,7 +154,7 @@ export default function NavDiscogs({ user, lastfmAuth, onSetUser, onClearUser }:
                   onClick={() => scrobbleAlbum(release.id)}
                   className="relative flex-shrink-0 transition-all duration-300 w-36 h-36 inline-block m-2 box-content hover:-mt-0.5 cursor-pointer"
                 >
-                  <img className="w-full h-full object-cover" src={release.basic_information.thumb} alt="Thumbnail" />
+                  <img className="w-full h-full object-cover" src={release.basic_information.thumb} alt={`${release.basic_information.title} by ${release.basic_information.artists.map(x => x.name).join(', ')}`} />
                   <div className="absolute bottom-0 left-0 right-0 p-0.5 bg-white bg-opacity-50 text-xs text-black h-8 box-content">
                     <strong>{release.basic_information.artists.map(x => x.name).join(', ')}</strong> - {release.basic_information.title}
                   </div>
