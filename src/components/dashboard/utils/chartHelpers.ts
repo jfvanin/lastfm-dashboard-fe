@@ -1,7 +1,3 @@
-import type { Ref } from 'vue';
-import type ApexCharts from 'apexcharts';
-import type { ChartConfig } from './types';
-
 interface DecadeResponse {
     _id: string;
     decades: { decade: string; count: number }[];
@@ -16,26 +12,6 @@ interface TagResponse {
     _id: string;
     tags: { tag: string; count: number }[];
 }
-
-export const updateChartOptions = (chartRef: Ref<ApexCharts | null>, chartConfig: ChartConfig) => {
-    if (chartRef.value) {
-        chartRef.value.updateOptions(chartConfig.chartOptions);
-        chartRef.value.updateSeries(chartConfig.series);
-    }
-};
-
-export const updateThemeForAllCharts = (
-    theme: string,
-    chartConfigs: Record<string, ChartConfig>,
-    chartRefs: Record<string, Ref<ApexCharts | null>>
-) => {
-    Object.keys(chartConfigs).forEach(key => {
-        chartConfigs[key].chartOptions.theme.palette = theme;
-        if (chartRefs[key]?.value) {
-            chartRefs[key].value!.updateOptions(chartConfigs[key].chartOptions);
-        }
-    });
-};
 
 export const processDecadeData = (response: DecadeResponse[], categories: string[]) => {
     const decadesData: { [key: string]: number[] } = {};
