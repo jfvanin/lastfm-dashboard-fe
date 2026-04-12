@@ -87,7 +87,7 @@ export default function NavDiscogs({ user, lastfmAuth, onSetUser, onClearUser }:
 
   const showNext = useCallback(() => {
     if (carouselRef.current) { carouselRef.current.style.transition = ''; carouselRef.current.style.transform = '' }
-    setCurrentIndex(prev => prev < userLibrary.length - 3 ? prev + 5 : 0)
+    setCurrentIndex(prev => prev < userLibrary.length - 1 ? prev + 5 : 0)
   }, [userLibrary.length])
 
   // Window-level mouseup so drag survives leaving the carousel area
@@ -210,6 +210,9 @@ export default function NavDiscogs({ user, lastfmAuth, onSetUser, onClearUser }:
                     <strong>{release.basic_information.artists.map(x => x.name).join(', ')}</strong> - {release.basic_information.title}
                   </div>
                 </div>
+              ))}
+              {[0,1,2,3,4].map(i => (
+                <div key={`spacer-${i}`} className="flex-shrink-0 w-36 h-36 m-2 box-content" aria-hidden="true" />
               ))}
             </div>
           </div>
