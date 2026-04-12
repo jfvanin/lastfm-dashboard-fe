@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faAnglesDown, faAnglesUp, faCaretLeft, faCaretRight, faCheck, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { loadUserLibrary, type DiscogsRelease } from '../api/discogsApi'
@@ -20,6 +20,8 @@ interface NavDiscogsProps {
 export default function NavDiscogs({ user, lastfmAuth, onSetUser, onClearUser }: NavDiscogsProps) {
   const [userInput, setUserInput] = useState('')
   const [currentIndex, setCurrentIndex] = useState(0)
+  const isDragging = useRef(false)
+  const dragStartX = useRef(0)
   const [isExpanded, setIsExpanded] = useState(true)
   const [isLastFmLogged, setIsLastFmLogged] = useState(!!(lastfmAuth && lastfmAuth.length > 1))
   const [userLibrary, setUserLibrary] = useState<DiscogsRelease[]>([])
@@ -77,13 +79,26 @@ export default function NavDiscogs({ user, lastfmAuth, onSetUser, onClearUser }:
     }
   }
 
-  const showPrev = () => {
-    setCurrentIndex(prev => prev > 5 ? prev - 5 : 0)
-  }
+  const showPrev = useCallback(() => {
+    setCurrentIndex(prev => prev > 0 ? Math.max(0, prev - 5) : Math.max(0, userLibrary.length - 5))
+  }, [userLibrary.length])
 
-  const showNext = () => {
+  const showNext = useCallback(() => {
     setCurrentIndex(prev => prev < userLibrary.length - 3 ? prev + 5 : 0)
-  }
+  }, [userLibrary.length])
+
+  // Window-level mouseup so drag survives leaving the carousel area
+  useEffect(() => {
+    const handleMouseUp = (e: MouseEvent) => {
+      if (!isDragging.current) return
+      isDragging.current = false
+      const dx = e.clientX - dragStartX.current
+      if (dx > 50) showPrev()
+      else if (dx < -50) showNext()
+    }
+    window.addEventListener('mouseup', handleMouseUp)
+    return () => window.removeEventListener('mouseup', handleMouseUp)
+  }, [showPrev, showNext])
 
   const footerHeight = isExpanded ? '192px' : '0px'
 
@@ -143,7 +158,15 @@ export default function NavDiscogs({ user, lastfmAuth, onSetUser, onClearUser }:
           <FontAwesomeIcon icon={faAnglesDown} />
         </button>
         {userLibrary.length > 0 && (
-          <div className="carousel relative w-full overflow-hidden pt-2">
+          <div className="carousel relative w-full overflow-hidden pt-2 cursor-grab select-none"
+            onMouseDown={(e) => { isDragging.current = true; dragStartX.current = e.clientX; e.preventDefault() }}
+            onTouchStart={(e) => { dragStartX.current = e.touches[0].clientX }}
+            onTouchEnd={(e) => {
+              const dx = e.changedTouches[0].clientX - dragStartX.current
+              if (dx > 50) showPrev()
+              else if (dx < -50) showNext()
+            }}
+          >
             <div
               className="flex transition-all duration-300"
               style={{ transform: `translateX(-${currentIndex * 144}px)` }}
