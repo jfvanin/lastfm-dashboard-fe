@@ -1,4 +1,4 @@
-import { useRef, useCallback } from 'react'
+import { useRef, useCallback, useEffect } from 'react'
 import type { TopAlbumsResponse, TopTracksResponse } from '@/api/lastFmApi'
 
 interface LastFmAlbumsDisplayProps {
@@ -14,11 +14,16 @@ export default function LastFmAlbumsDisplay({ topAlbums, topTracks }: LastFmAlbu
   const dragStartX = useRef(0)
   const scrollStartLeft = useRef(0)
 
+  useEffect(() => {
+    console.log('[AlbumsDisplay] mounted – drag+circular-nav v2')
+  }, [])
+
   const scroll = useCallback((direction: 'left' | 'right') => {
     const el = scrollRef.current
     if (!el) return
     const atStart = el.scrollLeft <= 1
     const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1
+    console.log('[AlbumsDisplay] scroll btn', direction, { scrollLeft: el.scrollLeft, scrollWidth: el.scrollWidth, clientWidth: el.clientWidth, atStart, atEnd })
     if (direction === 'left' && atStart) {
       el.scrollTo({ left: el.scrollWidth, behavior: 'smooth' })
       return
@@ -31,29 +36,37 @@ export default function LastFmAlbumsDisplay({ topAlbums, topTracks }: LastFmAlbu
     el.scrollBy({ left: direction === 'right' ? delta : -delta, behavior: 'smooth' })
   }, [])
 
-  // ── mouse drag ────────────────────────────────────────────────────────────
-  const onMouseDown = (e: React.MouseEvent) => {
+  // ── mouse drag (window-level so drag survives leaving the ul) ─────────────
+  const onMouseDown = useCallback((e: React.MouseEvent) => {
     const el = scrollRef.current
     if (!el) return
+    e.preventDefault()          // stop browser native image/text drag
     isDragging.current = true
     dragStartX.current = e.clientX
     scrollStartLeft.current = el.scrollLeft
     el.style.cursor = 'grabbing'
-    el.style.userSelect = 'none'
-  }
+    console.log('[AlbumsDisplay] drag start', e.clientX, 'scrollLeft', el.scrollLeft)
+  }, [])
 
-  const onMouseMove = (e: React.MouseEvent) => {
-    if (!isDragging.current || !scrollRef.current) return
-    const dx = e.clientX - dragStartX.current
-    scrollRef.current.scrollLeft = scrollStartLeft.current - dx
-  }
-
-  const endMouseDrag = () => {
-    if (!scrollRef.current) return
-    isDragging.current = false
-    scrollRef.current.style.cursor = 'grab'
-    scrollRef.current.style.userSelect = ''
-  }
+  useEffect(() => {
+    const onWindowMouseMove = (e: MouseEvent) => {
+      if (!isDragging.current || !scrollRef.current) return
+      const dx = e.clientX - dragStartX.current
+      scrollRef.current.scrollLeft = scrollStartLeft.current - dx
+    }
+    const onWindowMouseUp = () => {
+      if (!isDragging.current) return
+      isDragging.current = false
+      if (scrollRef.current) scrollRef.current.style.cursor = 'grab'
+      console.log('[AlbumsDisplay] drag end')
+    }
+    window.addEventListener('mousemove', onWindowMouseMove)
+    window.addEventListener('mouseup', onWindowMouseUp)
+    return () => {
+      window.removeEventListener('mousemove', onWindowMouseMove)
+      window.removeEventListener('mouseup', onWindowMouseUp)
+    }
+  }, [])
 
   // ── touch drag ────────────────────────────────────────────────────────────
   const onTouchStart = (e: React.TouchEvent) => {
@@ -100,19 +113,22 @@ export default function LastFmAlbumsDisplay({ topAlbums, topTracks }: LastFmAlbu
         style={{
           overflowX: 'scroll',
           scrollBehavior: 'smooth',
-          scrollbarWidth: 'none',        /* Firefox */
-          msOverflowStyle: 'none',       /* IE/Edge */
+          scrollbarWidth: 'none',
+          msOverflowStyle: 'none',
         } as React.CSSProperties}
         onMouseDown={onMouseDown}
-        onMouseMove={onMouseMove}
-        onMouseUp={endMouseDrag}
-        onMouseLeave={endMouseDrag}
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
       >
         {topAlbums.topalbums.album.map(album => (
           <li key={album.name} className="relative flex-none w-24 m-0">
-            <img src={album.image[3]['#text']} alt="album" className="album-thumb w-full border-l-2 border-slate-950" />
+            <img
+              src={album.image[3]['#text']}
+              alt="album"
+              draggable={false}
+              onDragStart={e => e.preventDefault()}
+              className="album-thumb w-full border-l-2 border-slate-950"
+            />
             <div className="h-14 absolute -mt-14 block w-full bg-gradient-to-t to-transparent from-black">
               <span className="text-xs font-bold mt-4 text-white ml-1 w-full overflow-hidden text-ellipsis whitespace-nowrap block">
                 {album.name}
