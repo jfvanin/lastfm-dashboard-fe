@@ -6,7 +6,7 @@ interface LastFmAlbumsDisplayProps {
   topTracks: TopTracksResponse
 }
 
-export default function LastFmAlbumsDisplay({ topAlbums }: LastFmAlbumsDisplayProps) {
+export default function LastFmAlbumsDisplay({ topAlbums, topTracks }: LastFmAlbumsDisplayProps) {
   const scrollRef = useRef<HTMLUListElement>(null)
 
   // drag state refs (no re-render needed)
@@ -17,18 +17,20 @@ export default function LastFmAlbumsDisplay({ topAlbums }: LastFmAlbumsDisplayPr
   const scroll = useCallback((direction: 'left' | 'right') => {
     const el = scrollRef.current
     if (!el) return
-    const atStart = el.scrollLeft <= 1
-    const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1
-    if (direction === 'left' && atStart) {
-      el.scrollTo({ left: el.scrollWidth, behavior: 'smooth' })
-      return
+    const maxScroll = el.scrollWidth - el.clientWidth
+    if (direction === 'right') {
+      if (el.scrollLeft >= maxScroll - 1) {
+        el.scrollTo({ left: 0, behavior: 'smooth' })
+      } else {
+        el.scrollTo({ left: Math.min(el.scrollLeft + el.clientWidth * 0.7, maxScroll), behavior: 'smooth' })
+      }
+    } else {
+      if (el.scrollLeft <= 1) {
+        el.scrollTo({ left: maxScroll, behavior: 'smooth' })
+      } else {
+        el.scrollTo({ left: Math.max(el.scrollLeft - el.clientWidth * 0.7, 0), behavior: 'smooth' })
+      }
     }
-    if (direction === 'right' && atEnd) {
-      el.scrollTo({ left: 0, behavior: 'smooth' })
-      return
-    }
-    const delta = el.clientWidth * 0.7
-    el.scrollBy({ left: direction === 'right' ? delta : -delta, behavior: 'smooth' })
   }, [])
 
   // ── mouse drag (window-level so drag survives leaving the ul) ─────────────
@@ -76,7 +78,7 @@ export default function LastFmAlbumsDisplay({ topAlbums }: LastFmAlbumsDisplayPr
     el.scrollLeft = scrollStartLeft.current - dx
   }
 
-  if (!topAlbums?.topalbums?.album?.length) return null
+  if (!topTracks?.toptracks || !topAlbums?.topalbums?.album?.length) return null
 
   return (
     <div className="mx-6 mb-6 select-none">

@@ -22,6 +22,7 @@ export default function NavDiscogs({ user, lastfmAuth, onSetUser, onClearUser }:
   const [currentIndex, setCurrentIndex] = useState(0)
   const isDragging = useRef(false)
   const dragStartX = useRef(0)
+  const carouselRef = useRef<HTMLDivElement>(null)
   const [isExpanded, setIsExpanded] = useState(true)
   const [isLastFmLogged, setIsLastFmLogged] = useState(!!(lastfmAuth && lastfmAuth.length > 1))
   const [userLibrary, setUserLibrary] = useState<DiscogsRelease[]>([])
@@ -80,25 +81,41 @@ export default function NavDiscogs({ user, lastfmAuth, onSetUser, onClearUser }:
   }
 
   const showPrev = useCallback(() => {
+    if (carouselRef.current) { carouselRef.current.style.transition = ''; carouselRef.current.style.transform = '' }
     setCurrentIndex(prev => prev > 0 ? Math.max(0, prev - 5) : Math.max(0, userLibrary.length - 5))
   }, [userLibrary.length])
 
   const showNext = useCallback(() => {
+    if (carouselRef.current) { carouselRef.current.style.transition = ''; carouselRef.current.style.transform = '' }
     setCurrentIndex(prev => prev < userLibrary.length - 3 ? prev + 5 : 0)
   }, [userLibrary.length])
 
   // Window-level mouseup so drag survives leaving the carousel area
   useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!isDragging.current || !carouselRef.current) return
+      const dx = e.clientX - dragStartX.current
+      carouselRef.current.style.transition = 'none'
+      carouselRef.current.style.transform = `translateX(calc(-${currentIndex * 144}px + ${dx}px))`
+    }
     const handleMouseUp = (e: MouseEvent) => {
       if (!isDragging.current) return
       isDragging.current = false
       const dx = e.clientX - dragStartX.current
       if (dx > 50) showPrev()
       else if (dx < -50) showNext()
+      else if (carouselRef.current) {
+        carouselRef.current.style.transition = ''
+        carouselRef.current.style.transform = `translateX(-${currentIndex * 144}px)`
+      }
     }
+    window.addEventListener('mousemove', handleMouseMove)
     window.addEventListener('mouseup', handleMouseUp)
-    return () => window.removeEventListener('mouseup', handleMouseUp)
-  }, [showPrev, showNext])
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove)
+      window.removeEventListener('mouseup', handleMouseUp)
+    }
+  }, [showPrev, showNext, currentIndex])
 
   const footerHeight = isExpanded ? '192px' : '0px'
 
@@ -154,20 +171,31 @@ export default function NavDiscogs({ user, lastfmAuth, onSetUser, onClearUser }:
             </div>
           )}
         </div>
-        <button className="hideButton absolute right-0 top-0 -mt-5 mr-2 rounded bg-slate-950 w-8 h-8" onClick={() => setIsExpanded(false)}>
+        <button className="hideButton absolute right-0 top-0 mr-2 rounded bg-slate-950 w-8 h-8" onClick={() => setIsExpanded(false)}>
           <FontAwesomeIcon icon={faAnglesDown} />
         </button>
         {userLibrary.length > 0 && (
           <div className="carousel relative w-full overflow-hidden pt-2 cursor-grab select-none"
             onMouseDown={(e) => { isDragging.current = true; dragStartX.current = e.clientX; e.preventDefault() }}
             onTouchStart={(e) => { dragStartX.current = e.touches[0].clientX }}
+            onTouchMove={(e) => {
+              if (!carouselRef.current) return
+              const dx = e.touches[0].clientX - dragStartX.current
+              carouselRef.current.style.transition = 'none'
+              carouselRef.current.style.transform = `translateX(calc(-${currentIndex * 144}px + ${dx}px))`
+            }}
             onTouchEnd={(e) => {
               const dx = e.changedTouches[0].clientX - dragStartX.current
               if (dx > 50) showPrev()
               else if (dx < -50) showNext()
+              else if (carouselRef.current) {
+                carouselRef.current.style.transition = ''
+                carouselRef.current.style.transform = `translateX(-${currentIndex * 144}px)`
+              }
             }}
           >
             <div
+              ref={carouselRef}
               className="flex transition-all duration-300"
               style={{ transform: `translateX(-${currentIndex * 144}px)` }}
             >
