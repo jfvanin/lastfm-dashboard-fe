@@ -87,7 +87,12 @@ export default function NavDiscogs({ user, lastfmAuth, onSetUser, onClearUser }:
 
   const showNext = useCallback(() => {
     if (carouselRef.current) { carouselRef.current.style.transition = ''; carouselRef.current.style.transform = '' }
-    setCurrentIndex(prev => prev < userLibrary.length - 1 ? prev + 5 : 0)
+    setCurrentIndex(prev => {
+      const lastIndex = userLibrary.length - 1
+      if (prev >= lastIndex) return 0
+      const next = prev + 5
+      return next >= lastIndex ? lastIndex : next
+    })
   }, [userLibrary.length])
 
   // Window-level mouseup so drag survives leaving the carousel area
