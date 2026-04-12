@@ -3,3 +3,8 @@
   opacity: 1;
   color: white;
 }
+
+/* Hide scrollbar for album carousel (WebKit) */
+.album-scroll::-webkit-scrollbar {
+  display: none;
+}

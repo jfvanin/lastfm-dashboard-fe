@@ -17,6 +17,16 @@ export default function LastFmAlbumsDisplay({ topAlbums, topTracks }: LastFmAlbu
   const scroll = useCallback((direction: 'left' | 'right') => {
     const el = scrollRef.current
     if (!el) return
+    const atStart = el.scrollLeft <= 1
+    const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1
+    if (direction === 'left' && atStart) {
+      el.scrollTo({ left: el.scrollWidth, behavior: 'smooth' })
+      return
+    }
+    if (direction === 'right' && atEnd) {
+      el.scrollTo({ left: 0, behavior: 'smooth' })
+      return
+    }
     const delta = el.clientWidth * 0.7
     el.scrollBy({ left: direction === 'right' ? delta : -delta, behavior: 'smooth' })
   }, [])
@@ -86,8 +96,13 @@ export default function LastFmAlbumsDisplay({ topAlbums, topTracks }: LastFmAlbu
 
       <ul
         ref={scrollRef}
-        className="flex overflow-x-hidden my-2 cursor-grab"
-        style={{ scrollBehavior: 'smooth' }}
+        className="album-scroll flex my-2 cursor-grab"
+        style={{
+          overflowX: 'scroll',
+          scrollBehavior: 'smooth',
+          scrollbarWidth: 'none',        /* Firefox */
+          msOverflowStyle: 'none',       /* IE/Edge */
+        } as React.CSSProperties}
         onMouseDown={onMouseDown}
         onMouseMove={onMouseMove}
         onMouseUp={endMouseDrag}
