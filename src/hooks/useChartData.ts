@@ -7,8 +7,6 @@ import {
   type Top5Statistics
 } from '@/api/api'
 import {
-  getTopAlbums,
-  getTopTracks,
   type TopAlbumsResponse,
   type TopTracksResponse
 } from '@/api/lastFmApi'
@@ -86,18 +84,18 @@ export function useChartData() {
           series: processTagData(tagRes, tagCategories)
         }
 
-        const [topAlbums, topTracks] = await Promise.all([
+        /*const [topAlbums, topTracks] = await Promise.all([
           getTopAlbums(user),
           getTopTracks(user),
-        ])
+        ])*/
 
         setData(prev => ({
           ...prev,
           fullDecadesData,
           fullOriginData,
           fullTagsData,
-          topAlbums,
-          topTracks,
+          /*topAlbums,
+          topTracks,*/
         }))
       } else {
         const decadesData: BarDataItem[] = decadeRes.map((x: { _id: string; count: number }) => ({ name: x._id, value: x.count }))
