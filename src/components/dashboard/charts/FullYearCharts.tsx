@@ -17,7 +17,7 @@ export default function FullYearCharts({ fullDecadesData, fullOriginData, fullTa
       <ChartWrapper type="stacked-bar" title="Albums' Decades" stackedData={fullDecadesData} colors={colors} height={350} />
       <ChartWrapper type="stacked-bar" title="Artists' Country of Origin" stackedData={fullOriginData} colors={colors} height={350} />
       <ChartWrapper type="stacked-bar" title="Top 10 Main Tags by Year" stackedData={fullTagsData} colors={colors} height={350} />
-      <LastFmAlbumsDisplay topAlbums={topAlbums} topTracks={topTracks} />
     </div>
   )
+  /* <LastFmAlbumsDisplay topAlbums={topAlbums} topTracks={topTracks} /> */
 }
