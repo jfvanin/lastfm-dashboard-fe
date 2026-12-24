@@ -88,6 +88,7 @@ export default function DashboardComponent({ user, years: propYears, theme: prop
           originData={data.originData}
           tagData={data.tagData}
           listTop5={data.listTop5}
+          usage={data.usage}
           colors={colors}
         />
       )}

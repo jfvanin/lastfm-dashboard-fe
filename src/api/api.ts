@@ -52,6 +52,23 @@ export interface Top5Statistics {
     top5MostScrobbleTracks: MostScrobbleTrack[];
 }
 
+export interface HeatmapCell {
+    weekday: number; // From 1 (Monday) to 7 (Sunday)
+    hour: number;
+    count: number;
+}
+
+export interface UsageStatistics {
+    scrobbles: number;
+    daysWithMusic: number;
+    daysOfYear: number;
+    artists: number;
+    newArtists: number | null;
+    averageAge: number | null;
+    scrobblesWithAge: number;
+    heatmap: HeatmapCell[];
+}
+
 export const apiClient = axios.create({
     baseURL: BASE_URL,
     headers: {
@@ -146,4 +163,10 @@ export const loadGeneralStatistics = async (user: string, year: number): Promise
         params.year = year;
     }
     return await get(endpoint, params);
+};
+
+export const loadUsageStatistics = async (user: string, year: number): Promise<UsageStatistics> => {
+    const endpoint = `/load_usage_statistics`;
+    const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
+    return await get(endpoint, { user, year, timezone: timeZone });
 };

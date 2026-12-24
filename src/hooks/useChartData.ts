@@ -4,7 +4,9 @@ import {
   loadGeneralStatistics,
   loadOriginStatistics,
   loadTagStatistics,
-  type Top5Statistics
+  loadUsageStatistics,
+  type Top5Statistics,
+  type UsageStatistics
 } from '@/api/api'
 import {
   type TopAlbumsResponse,
@@ -32,6 +34,7 @@ export interface ChartData {
   originData: BarDataItem[]
   tagData: TreemapDataItem[]
   listTop5: Top5Statistics
+  usage: UsageStatistics | null
   fullDecadesData: { categories: string[], series: { name: string; data: number[] }[] }
   fullOriginData: { categories: string[], series: { name: string; data: number[] }[] }
   fullTagsData: { categories: string[], series: { name: string; data: number[] }[] }
@@ -44,6 +47,7 @@ const initialData: ChartData = {
   originData: [],
   tagData: [],
   listTop5: { top5ScrobbleDays: [], top5Streaks: [], top5MostScrobbleArtists: [], top5MostScrobbleAlbums: [], top5MostScrobbleTracks: [] },
+  usage: null,
   fullDecadesData: { categories: [], series: [] },
   fullOriginData: { categories: [], series: [] },
   fullTagsData: { categories: [], series: [] },
@@ -102,7 +106,11 @@ export function useChartData() {
         const originData: BarDataItem[] = originRes.map((x: { _id: string; count: number }) => ({ name: x._id, value: x.count }))
         const tagData: TreemapDataItem[] = tagRes.map((x: { _id: string; count: number }) => ({ name: x._id, size: x.count }))
 
-        const listTop5 = await loadGeneralStatistics(user, selectedYear)
+        const [listTop5, usage] = await Promise.all([
+          loadGeneralStatistics(user, selectedYear),
+          // The rest of the page doesn't depend on it
+          loadUsageStatistics(user, selectedYear).catch(() => null),
+        ])
 
         setData(prev => ({
           ...prev,
@@ -110,6 +118,7 @@ export function useChartData() {
           originData,
           tagData,
           listTop5,
+          usage,
         }))
       }
     } catch (error) {
