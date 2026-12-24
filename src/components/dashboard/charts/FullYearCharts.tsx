@@ -1,5 +1,4 @@
 import ChartWrapper from './ChartWrapper'
-import LastFmAlbumsDisplay from '../displays/LastFmAlbumsDisplay'
 import type { TopAlbumsResponse, TopTracksResponse } from '@/api/lastFmApi'
 
 interface FullYearChartsProps {
@@ -11,7 +10,7 @@ interface FullYearChartsProps {
   colors: string[]
 }
 
-export default function FullYearCharts({ fullDecadesData, fullOriginData, fullTagsData, topAlbums, topTracks, colors }: FullYearChartsProps) {
+export default function FullYearCharts({ fullDecadesData, fullOriginData, fullTagsData, colors }: FullYearChartsProps) {
   return (
     <div className="ml-3 mr-4">
       <ChartWrapper type="stacked-bar" title="Albums' Decades" stackedData={fullDecadesData} colors={colors} height={350} />
